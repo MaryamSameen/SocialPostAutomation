@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Reschedule Post</h3>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <h5 class="card-title">Current Post Details</h5>
+    
+    <!-- Media Preview if exists -->
+    {% if post.media_path %}
+    <div class="mb-3">
+      {% if post.media_type == 'image' %}
+        <img src="/{{ post.media_path }}" alt="Post media" style="max-width: 300px; max-height: 300px;" class="img-thumbnail">
+      {% elif post.media_type == 'video' %}
+        <video controls style="max-width: 300px;" class="img-thumbnail">
+          <source src="/{{ post.media_path }}" type="video/mp4">
+        </video>
+      {% endif %}
+      <br>
+      <span class="badge bg-info mt-2">{{ post.media_type|capitalize }}</span>
+    </div>
+    {% endif %}
+    
+    <p class="card-text"><strong>Content:</strong> {{ post.content }}</p>
+    {% if post.hashtags %}
+    <p class="card-text"><strong>Hashtags:</strong> {{ post.hashtags }}</p>
+    {% endif %}
+    <p class="card-text"><strong>Current Schedule:</strong> {{ post.scheduled_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+    <p class="card-text"><strong>Status:</strong> 
+      <span class="badge bg-{{ 'secondary' if post.status=='scheduled' else 'success' if post.status=='posted' else 'danger' }}">
+        {{ post.status }}
+      </span>
+    </p>
+    {% if post.error_message %}
+    <div class="alert alert-danger mt-2">
+      <strong>Last Error:</strong> {{ post.error_message }}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<form method="post">
+  <div class="mb-3">
+    <label class="form-label">New Schedule Time</label>
+    <input type="datetime-local" name="scheduled_at" class="form-control" 
+           value="{{ post.scheduled_at.strftime('%Y-%m-%dT%H:%M') }}" required>
+    <div class="form-text">Pick the new time for this post to be published</div>
+  </div>
+
+  <button class="btn btn-primary" type="submit">Reschedule Post</button>
+  <a class="btn btn-secondary" href="{{ url_for('index') }}">Cancel</a>
+</form>
+
+<script>
+// Set minimum date to current time
+document.addEventListener('DOMContentLoaded', function() {
+    const input = document.querySelector('input[type="datetime-local"]');
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    input.min = now.toISOString().slice(0, 16);
+});
+</script>
+{% endblock %}

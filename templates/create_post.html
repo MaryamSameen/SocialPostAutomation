@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Create LinkedIn Post</h3>
+
+<form method="post" enctype="multipart/form-data">
+  <div class="mb-3">
+    <label class="form-label">Content</label>
+    <textarea name="content" class="form-control" rows="4" required placeholder="What would you like to share?"></textarea>
+    <div class="form-text">Write your post content here. Keep it engaging!</div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Hashtags (optional)</label>
+    <input name="hashtags" class="form-control" placeholder="#tag1 #tag2 #tag3">
+    <div class="form-text">Add relevant hashtags to increase visibility</div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Media (optional)</label>
+    <input type="file" name="media" class="form-control" accept="image/*,video/*" id="mediaInput">
+    <div class="form-text">
+      Upload an image (PNG, JPG, GIF) or video (MP4, MOV). Max size: 10MB
+      <br>
+      <small class="text-muted">LinkedIn recommends: Images 1200x627px, Videos up to 10 minutes</small>
+    </div>
+  </div>
+
+  <!-- Media Preview -->
+  <div id="mediaPreview" class="mb-3" style="display: none;">
+    <label class="form-label">Preview</label>
+    <div class="card">
+      <div class="card-body">
+        <img id="imagePreview" style="max-width: 100%; display: none;" />
+        <video id="videoPreview" controls style="max-width: 100%; display: none;"></video>
+        <button type="button" class="btn btn-sm btn-danger mt-2" onclick="clearMedia()">Remove Media</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Schedule at</label>
+    <input type="datetime-local" name="scheduled_at" class="form-control" required id="scheduleInput">
+    <div class="form-text">Pick local time. The app stores the value directly (UTC conversion not automatic).</div>
+  </div>
+
+  <button class="btn btn-primary" type="submit">Schedule Post</button>
+  <a class="btn btn-secondary" href="{{ url_for('index') }}">Cancel</a>
+</form>
+
+<script>
+// Set default schedule time to 1 hour from now
+document.addEventListener('DOMContentLoaded', function() {
+    const scheduleInput = document.getElementById('scheduleInput');
+    const now = new Date();
+    now.setHours(now.getHours() + 1);
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    scheduleInput.value = now.toISOString().slice(0, 16);
+    scheduleInput.min = new Date().toISOString().slice(0, 16);
+});
+
+// Media preview functionality
+const mediaInput = document.getElementById('mediaInput');
+const mediaPreview = document.getElementById('mediaPreview');
+const imagePreview = document.getElementById('imagePreview');
+const videoPreview = document.getElementById('videoPreview');
+
+mediaInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const fileType = file.type.split('/')[0];
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            mediaPreview.style.display = 'block';
+            
+            if (fileType === 'image') {
+                imagePreview.src = e.target.result;
+                imagePreview.style.display = 'block';
+                videoPreview.style.display = 'none';
+            } else if (fileType === 'video') {
+                videoPreview.src = e.target.result;
+                videoPreview.style.display = 'block';
+                imagePreview.style.display = 'none';
+            }
+        };
+        
+        reader.readAsDataURL(file);
+    }
+});
+
+function clearMedia() {
+    mediaInput.value = '';
+    mediaPreview.style.display = 'none';
+    imagePreview.style.display = 'none';
+    videoPreview.style.display = 'none';
+}
+</script>
+{% endblock %}
